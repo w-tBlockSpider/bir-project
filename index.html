@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#fdf6e3">
+    <title>生日祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fdf6e3 0%, #fce4ec 50%, #e8f5e9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #8d6e63;
+            font-size: 18px;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        .loading.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: float 4s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-10px) rotate(0.5deg);
+            }
+            50% {
+                transform: translateY(-5px) rotate(-0.5deg);
+            }
+            75% {
+                transform: translateY(-12px) rotate(0.3deg);
+            }
+        }
+
+        .envelope {
+            position: relative;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .envelope-body {
+            width: 320px;
+            height: 220px;
+            background: linear-gradient(145deg, #fff8e1 0%, #f5ebe0 100%);
+            border-radius: 8px;
+            box-shadow: 
+                0 10px 30px rgba(139, 90, 43, 0.15),
+                0 2px 10px rgba(139, 90, 43, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .envelope-body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(139, 90, 43, 0.2), transparent);
+        }
+
+        .envelope-body::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(139, 90, 43, 0.15), transparent);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%) rotateX(180deg);
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 70px solid #f0e6d2;
+            cursor: pointer;
+            transform-origin: center bottom;
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+        }
+
+        .envelope-flap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -145px;
+            width: 0;
+            height: 0;
+            border-left: 145px solid transparent;
+            border-right: 145px solid transparent;
+            border-bottom: 62px solid #fff8e1;
+            transform: translateY(8px);
+        }
+
+        .envelope-flap:hover {
+            border-bottom-color: #e8dcc8;
+            filter: brightness(1.02);
+        }
+
+        .envelope-flap.opened {
+            transform: translateX(-50%) translateY(20px);
+        }
+
+        .envelope-seal {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle at 30% 30%, #ff9800, #f4511e);
+            border-radius: 50%;
+            box-shadow: 
+                0 3px 10px rgba(244, 81, 30, 0.4),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3);
+            z-index: 15;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-seal:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .envelope-seal::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        .letter {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 280px;
+            height: 200px;
+            background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+            border-radius: 6px;
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.12),
+                0 2px 10px rgba(0, 0, 0, 0.08);
+            opacity: 0;
+            transform: translateX(-50%) translateY(0);
+            transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .letter.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-25px);
+        }
+
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(180deg, rgba(255, 182, 193, 0.3) 0%, transparent 100%);
+        }
+
+        .letter-content {
+            padding: 35px 25px 20px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #5d4e37;
+            text-align: center;
+            overflow: hidden;
+            white-space: pre-wrap;
+            word-break: break-word;
+            opacity: 0.8;
+        }
+
+        .letter-content::first-line {
+            font-size: 16px;
+            font-weight: 600;
+            color: #d84315;
+        }
+
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(253, 246, 227, 0.98);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+
+        .fullscreen-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .fullscreen-content {
+            width: 90%;
+            max-width: 500px;
+            max-height: 70vh;
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow-y: auto;
+        }
+
+        .fullscreen-overlay.show .fullscreen-content {
+            transform: scale(1);
+        }
+
+        .fullscreen-text {
+            font-size: 18px;
+            line-height: 2;
+            color: #5d4e37;
+            text-align: center;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .fullscreen-text::first-line {
+            font-size: 22px;
+            font-weight: 600;
+            color: #d84315;
+        }
+
+        .close-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff9800 0%, #f4511e 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(244, 81, 30, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(244, 81, 30, 0.5);
+        }
+
+        .close-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media screen and (max-width: 480px) {
+            .envelope-body {
+                width: 260px;
+                height: 180px;
+            }
+
+            .envelope-flap {
+                border-left-width: 130px;
+                border-right-width: 130px;
+                border-bottom-width: 58px;
+                top: -48px;
+            }
+
+            .envelope-flap::after {
+                border-left-width: 118px;
+                border-right-width: 118px;
+                border-bottom-width: 52px;
+                left: -118px;
+            }
+
+            .envelope-seal {
+                width: 38px;
+                height: 38px;
+                top: -28px;
+            }
+
+            .letter {
+                width: 230px;
+                height: 170px;
+            }
+
+            .letter-content {
+                font-size: 13px;
+                padding: 30px 20px 15px;
+            }
+
+            .letter-content::first-line {
+                font-size: 15px;
+            }
+
+            .fullscreen-text {
+                font-size: 17px;
+                line-height: 2.2;
+            }
+
+            .fullscreen-text::first-line {
+                font-size: 20px;
+            }
+
+            .fullscreen-content {
+                padding: 30px 20px;
+            }
+
+            .close-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 22px;
+                bottom: 25px;
+                right: 25px;
+            }
+        }
+
+        @media screen and (max-width: 360px) {
+            .envelope-body {
+                width: 230px;
+                height: 160px;
+            }
+
+            .envelope-flap {
+                border-left-width: 115px;
+                border-right-width: 115px;
+                border-bottom-width: 52px;
+                top: -42px;
+            }
+
+            .envelope-flap::after {
+                border-left-width: 105px;
+                border-right-width: 105px;
+                border-bottom-width: 46px;
+                left: -105px;
+            }
+
+            .envelope-seal {
+                width: 34px;
+                height: 34px;
+                top: -24px;
+            }
+
+            .letter {
+                width: 205px;
+                height: 150px;
+            }
+
+            .letter-content {
+                font-size: 12px;
+            }
+
+            .letter-content::first-line {
+                font-size: 14px;
+            }
+        }
+
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            z-index: 200;
+            transition: transform 0.3s ease;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .vinyl {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.3),
+                inset 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .vinyl::before {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 8%;
+            right: 8%;
+            bottom: 8%;
+            border: 2px solid rgba(100, 100, 100, 0.3);
+            border-radius: 50%;
+        }
+
+        .vinyl-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.3),
+                inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .vinyl-lines {
+            position: absolute;
+            top: 15%;
+            left: 15%;
+            right: 15%;
+            bottom: 15%;
+            border-radius: 50%;
+        }
+
+        .vinyl-lines .line {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 1px;
+            height: 100%;
+            background: rgba(100, 100, 100, 0.2);
+            transform-origin: center;
+        }
+
+        .vinyl-lines .line:nth-child(1) { transform: translateX(-50%) rotate(0deg); }
+        .vinyl-lines .line:nth-child(2) { transform: translateX(-50%) rotate(72deg); }
+        .vinyl-lines .line:nth-child(3) { transform: translateX(-50%) rotate(144deg); }
+        .vinyl-lines .line:nth-child(4) { transform: translateX(-50%) rotate(216deg); }
+        .vinyl-lines .line:nth-child(5) { transform: translateX(-50%) rotate(288deg); }
+
+        .vinyl.playing {
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        #audioPlayer {
+            display: none;
+        }
+
+        @media screen and (max-width: 480px) {
+            .music-btn {
+                width: 40px;
+                height: 40px;
+                top: 15px;
+                right: 15px;
+            }
+
+            .vinyl-center {
+                width: 12px;
+                height: 12px;
+            }
+        }
+
+        @media screen and (min-width: 768px) {
+            .envelope-container {
+                animation: float 5s ease-in-out infinite;
+            }
+
+            @keyframes float {
+                0%, 100% {
+                    transform: translateY(0) rotate(0deg);
+                }
+                25% {
+                    transform: translateY(-15px) rotate(0.8deg);
+                }
+                50% {
+                    transform: translateY(-8px) rotate(-0.8deg);
+                }
+                75% {
+                    transform: translateY(-18px) rotate(0.5deg);
+                }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">正在准备生日祝福...</div>
+    
+    <div class="music-btn" id="musicBtn">
+        <div class="vinyl">
+            <div class="vinyl-center"></div>
+            <div class="vinyl-lines">
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
+        </div>
+        <audio id="audioPlayer" loop></audio>
+    </div>
+    
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope" id="envelope">
+            <div class="envelope-flap" id="flap">
+                <div class="envelope-seal" id="seal"></div>
+            </div>
+            <div class="envelope-body"></div>
+        </div>
+        
+        <div class="letter" id="letter">
+            <div class="letter-content" id="letterContent">点击查看完整祝福...</div>
+        </div>
+    </div>
+    
+    <div class="fullscreen-overlay" id="fullscreenOverlay">
+        <div class="fullscreen-content" id="fullscreenContent">
+            <div class="fullscreen-text" id="fullscreenText"></div>
+        </div>
+        <button class="close-btn" id="closeBtn">×</button>
+    </div>
+
+    <script>
+        const loading = document.getElementById('loading');
+        const envelope = document.getElementById('envelope');
+        const flap = document.getElementById('flap');
+        const seal = document.getElementById('seal');
+        const letter = document.getElementById('letter');
+        const letterContent = document.getElementById('letterContent');
+        const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+        const fullscreenText = document.getElementById('fullscreenText');
+        const closeBtn = document.getElementById('closeBtn');
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const musicBtn = document.getElementById('musicBtn');
+        const vinyl = document.querySelector('.vinyl');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        let isOpen = false;
+        let isAnimating = false;
+        let letterMessage = '';
+        let fullscreenMessage = '';
+        let loadCount = 0;
+        let isPlaying = false;
+        let isMusicLoaded = false;
+        
+        // 网易云音乐歌曲ID列表，可以添加多首歌曲
+        const neteaseSongIds = [516708869]; // 替换为你的歌曲ID，例如: 516708869
+
+        const defaultLetterMessage = `亲爱的朋友：
+
+生日快乐！
+
+点击查看完整祝福...`;
+
+        const defaultFullscreenMessage = `生日快乐！
+
+愿你每一岁都奔走在自己的热爱里，
+愿所有美好如期而至，
+愿你一生被爱，勇敢自由。
+
+新的一岁，
+愿你眼里有光，心中有爱，
+脚下有远方，未来皆可期。
+
+愿你平安喜乐，得偿所愿，
+每一天都充满阳光和欢笑。
+
+生日快乐，亲爱的你！`;
+
+        function checkLoadComplete() {
+            loadCount++;
+            if (loadCount >= 2) {
+                loading.classList.add('hide');
+            }
+        }
+
+        function loadMessage1() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'message1.txt', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        letterMessage = xhr.responseText || defaultLetterMessage;
+                    } else {
+                        letterMessage = defaultLetterMessage;
+                        console.warn('未能加载message1.txt，使用默认信纸文案');
+                    }
+                    letterContent.textContent = letterMessage;
+                    checkLoadComplete();
+                }
+            };
+            xhr.onerror = function() {
+                letterMessage = defaultLetterMessage;
+                letterContent.textContent = letterMessage;
+                checkLoadComplete();
+                console.warn('加载message1.txt失败，使用默认信纸文案');
+            };
+            xhr.send();
+        }
+
+        function loadMessage2() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'message2.txt', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        fullscreenMessage = xhr.responseText || defaultFullscreenMessage;
+                    } else {
+                        fullscreenMessage = defaultFullscreenMessage;
+                        console.warn('未能加载message2.txt，使用默认全屏文案');
+                    }
+                    checkLoadComplete();
+                }
+            };
+            xhr.onerror = function() {
+                fullscreenMessage = defaultFullscreenMessage;
+                checkLoadComplete();
+                console.warn('加载message2.txt失败，使用默认全屏文案');
+            };
+            xhr.send();
+        }
+
+        function loadMessages() {
+            loadMessage1();
+            loadMessage2();
+            loadMusic();
+        }
+        
+        // 加载网易云音乐
+        function loadMusic() {
+            const songId = neteaseSongIds[0];
+            const apiUrl = `https://music.163.com/api/song/detail/?ids=[${songId}]`;
+            
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.songs && data.songs.length > 0) {
+                        const song = data.songs[0];
+                        // 尝试获取音乐URL（需要代理或特殊处理）
+                        const musicUrl = `http://music.163.com/song/media/outer/url?id=${songId}.mp3`;
+                        audioPlayer.src = musicUrl;
+                        isMusicLoaded = true;
+                        console.log('已加载音乐:', song.name);
+                    }
+                })
+                .catch(err => {
+                    console.warn('无法加载网易云音乐，将使用备用音乐');
+                    // 加载备用音乐
+                    audioPlayer.src = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+                    isMusicLoaded = true;
+                });
+        }
+
+        function openEnvelope() {
+            if (isOpen || isAnimating) return;
+            
+            isAnimating = true;
+            flap.classList.add('opened');
+            
+            setTimeout(() => {
+                letter.classList.add('visible');
+                isOpen = true;
+                isAnimating = false;
+            }, 1200);
+        }
+
+        function closeEnvelope() {
+            if (!isOpen || isAnimating) return;
+            
+            isAnimating = true;
+            letter.classList.remove('visible');
+            
+            setTimeout(() => {
+                flap.classList.remove('opened');
+                isOpen = false;
+                isAnimating = false;
+            }, 1000);
+        }
+
+        function showFullscreen() {
+            fullscreenText.textContent = fullscreenMessage;
+            fullscreenOverlay.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideFullscreen() {
+            fullscreenOverlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        seal.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isOpen) {
+                openEnvelope();
+            }
+        });
+
+        flap.addEventListener('click', function(e) {
+            if (e.target !== seal && !isOpen) {
+                openEnvelope();
+            }
+        });
+
+        letter.addEventListener('click', function() {
+            if (isOpen && !isAnimating) {
+                showFullscreen();
+            }
+        });
+
+        closeBtn.addEventListener('click', hideFullscreen);
+
+        musicBtn.addEventListener('click', function() {
+            if (!isPlaying) {
+                if (!isMusicLoaded) {
+                    console.warn('音乐加载中，请稍候...');
+                    return;
+                }
+                audioPlayer.play().then(() => {
+                    isPlaying = true;
+                    vinyl.classList.add('playing');
+                }).catch(err => {
+                    console.warn('播放失败，请检查网络或音乐源');
+                });
+            } else {
+                audioPlayer.pause();
+                isPlaying = false;
+                vinyl.classList.remove('playing');
+            }
+        });
+
+        fullscreenOverlay.addEventListener('click', function(e) {
+            if (e.target === fullscreenOverlay) {
+                hideFullscreen();
+            }
+        });
+
+        document.addEventListener('touchstart', function(e) {}, { passive: false });
+        document.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+
+        window.addEventListener('orientationchange', function() {
+            setTimeout(() => {
+                if (fullscreenOverlay.classList.contains('show')) {
+                    hideFullscreen();
+                }
+            }, 300);
+        });
+
+        document.addEventListener('DOMContentLoaded', loadMessages);
+    </script>
+</body>
+</html>
