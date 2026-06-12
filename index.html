@@ -606,26 +606,21 @@
         // 网易云音乐歌曲ID列表，可以添加多首歌曲
         const neteaseSongIds = [516708869]; // 替换为你的歌曲ID，例如: 516708869
 
-        const defaultLetterMessage = `亲爱的朋友：
+        const defaultLetterMessage = `生日快乐！
 
-生日快乐！
+点击查看...`;
 
-点击查看完整祝福...`;
+        const defaultFullscreenMessage = `生日快乐！🎉🎉🎉
 
-        const defaultFullscreenMessage = `生日快乐！
+不知道你最近过得怎么样
 
-愿你每一岁都奔走在自己的热爱里，
-愿所有美好如期而至，
-愿你一生被爱，勇敢自由。
+但无论如何
+祝你能好好吃饭，好好睡觉
+好好生活
 
-新的一岁，
-愿你眼里有光，心中有爱，
-脚下有远方，未来皆可期。
+往后的日子更轻松快乐！
 
-愿你平安喜乐，得偿所愿，
-每一天都充满阳光和欢笑。
-
-生日快乐，亲爱的你！`;
+生日快乐！🎉🎉🎉`;
 
         function checkLoadComplete() {
             loadCount++;
@@ -706,7 +701,7 @@
                 .catch(err => {
                     console.warn('无法加载网易云音乐，将使用备用音乐');
                     // 加载备用音乐
-                    audioPlayer.src = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+                    audioPlayer.src = 'ttps://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
                     isMusicLoaded = true;
                 });
         }
